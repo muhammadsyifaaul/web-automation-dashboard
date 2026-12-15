@@ -15,6 +15,7 @@ export interface TestResult {
     duration: number;
     timestamp: string;
     screenshotBase64?: string;
+    screenshotType?: 'pass' | 'fail'; // set by automation; present on every result
     errorStack?: string;
     browser: string;
     environment: string;

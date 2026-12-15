@@ -19,7 +19,7 @@ import (
 
 // GetProjects returns all projects
 func GetProjects(c *fiber.Ctx) error {
-	var projects []models.Project
+	projects := []models.Project{} // initialized so JSON encodes [] not null
 	cursor, err := database.Collection.Database().Collection("projects").Find(context.Background(), bson.M{})
 	if err != nil {
 		return utils.SendError(c, fiber.StatusInternalServerError, err.Error())

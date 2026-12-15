@@ -5,6 +5,7 @@ import { Project, TestResult, ProjectCase } from '../types';
 import StatsCard from '../components/StatsCard';
 import ResultTable from '../components/ResultTable';
 import RunTestButton from '../components/RunTestButton';
+import ScreenshotViewer from '../components/ScreenshotViewer';
 import { FaArrowLeft, FaGlobe, FaEye } from 'react-icons/fa';
 
 const ProjectDetail: React.FC = () => {
@@ -376,25 +377,45 @@ const ProjectDetail: React.FC = () => {
                             </div>
 
                             {selectedResult.message && (
-                                <div className="bg-gray-50 dark:bg-gray-900 p-4 rounded-lg">
-                                    <h3 className="text-sm font-semibold text-gray-500 uppercase mb-2">Message</h3>
-                                    <p className="dark:text-gray-300 whitespace-pre-wrap">{selectedResult.message}</p>
+                                <div className={`p-4 rounded-lg ${
+                                    selectedResult.status === 'PASS'
+                                        ? 'bg-green-50 dark:bg-green-900/20 border border-green-100 dark:border-green-800'
+                                        : 'bg-orange-50 dark:bg-orange-900/20 border border-orange-100 dark:border-orange-800'
+                                }`}>
+                                    <h3 className={`text-sm font-semibold uppercase mb-2 ${
+                                        selectedResult.status === 'PASS'
+                                            ? 'text-green-600 dark:text-green-400'
+                                            : 'text-orange-600 dark:text-orange-400'
+                                    }`}>
+                                        {selectedResult.status === 'PASS' ? '✅ Message' : '⚠️ Failure Reason'}
+                                    </h3>
+                                    <p className="dark:text-gray-200 text-gray-800 text-sm leading-relaxed whitespace-pre-wrap break-words">
+                                        {selectedResult.message}
+                                    </p>
                                 </div>
                             )}
 
                             {selectedResult.errorStack && (
-                                <div className="bg-red-50 dark:bg-red-900/20 p-4 rounded-lg overflow-x-auto max-h-64 overflow-y-auto">
-                                    <h3 className="text-sm font-semibold text-red-500 uppercase mb-2">Error Stack</h3>
-                                    <pre className="text-xs text-red-700 dark:text-red-300 font-mono whitespace-pre-wrap word-break break-words text-wrap">{selectedResult.errorStack}</pre>
-                                </div>
+                                <details className="group">
+                                    <summary className="cursor-pointer text-sm font-semibold text-red-500 uppercase flex items-center gap-2 select-none">
+                                        <span className="group-open:rotate-90 transition-transform inline-block">▶</span>
+                                        Error Stack Trace
+                                    </summary>
+                                    <div className="mt-2 bg-red-50 dark:bg-red-900/20 p-4 rounded-lg overflow-x-auto max-h-56 overflow-y-auto border border-red-100 dark:border-red-800">
+                                        <pre className="text-xs text-red-700 dark:text-red-300 font-mono whitespace-pre-wrap break-words">
+                                            {selectedResult.errorStack}
+                                        </pre>
+                                    </div>
+                                </details>
                             )}
 
                             {selectedResult.screenshotBase64 ? (
                                 <div>
                                     <h3 className="text-sm font-semibold text-gray-500 uppercase mb-2">Screenshot</h3>
-                                    <div className="border border-gray-200 dark:border-gray-700 rounded-lg overflow-hidden">
-                                        <img src={selectedResult.screenshotBase64} alt="Failure Screenshot" className="w-full h-auto" />
-                                    </div>
+                                    <ScreenshotViewer
+                                        base64={selectedResult.screenshotBase64}
+                                        type={selectedResult.screenshotType ?? (selectedResult.status === 'PASS' ? 'pass' : 'fail')}
+                                    />
                                 </div>
                             ) : (
                                 <div className="p-8 text-center text-gray-400 bg-gray-50 dark:bg-gray-900/50 rounded-lg border border-dashed border-gray-200 dark:border-gray-700">

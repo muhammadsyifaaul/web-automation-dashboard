@@ -35,3 +35,6 @@ drivers/
 .vscode/
 .idea/
 
+# Private projects (not for public repo)
+automation/projects/ams4u_cms_auto/
+

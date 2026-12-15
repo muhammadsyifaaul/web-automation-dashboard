@@ -1,55 +1,34 @@
-import time
-import traceback
-from selenium import webdriver
-from selenium.webdriver.common.by import By
-from utils import resize_and_encode_screenshot
+"""
+Dispatcher for The-Internet Login project.
+"""
+import sys, os, importlib.util, traceback
 
-def run_login_test(driver):
-    """
-    Executes the login test for The-Internet Herokuapp.
-    """
-    result = {
-        "testName": "Login Test (The-Internet)",
-        "status": "FAIL",
-        "message": "",
-        "duration": 0,
-        "screenshotBase64": "",
-        "errorStack": "",
-        "browser": driver.name,
-        "environment": "local"
-    }
-    
-    start_time = time.time()
-    
+CASES_DIR = os.path.join(os.path.dirname(__file__), "cases")
+
+
+def _run_case_file(driver, job, filepath: str) -> dict:
     try:
-        # 1. Navigate
-        driver.get("https://the-internet.herokuapp.com/login")
-        
-        # 2. Input Credentials
-        driver.find_element(By.ID, "username").send_keys("tomsmith")
-        driver.find_element(By.ID, "password").send_keys("SuperSecretPassword!")
-        
-        # 3. Click Login
-        driver.find_element(By.CSS_SELECTOR, "button[type='submit']").click()
-        
-        # 4. Verify Success
-        time.sleep(2) # Wait for load
-        if "You logged into a secure area!" in driver.page_source:
-            result["status"] = "PASS"
-            result["message"] = "Login successful"
-        else:
-            result["status"] = "FAIL"
-            result["message"] = "Login failed: Success message not found"
-            result["screenshotBase64"] = resize_and_encode_screenshot(driver)
-
+        name = os.path.splitext(os.path.basename(filepath))[0]
+        spec = importlib.util.spec_from_file_location(name, filepath)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        if hasattr(mod, "run"):
+            return mod.run(driver, job)
+        raise AttributeError(f"No 'run' function in {filepath}")
     except Exception as e:
-        result["status"] = "FAIL"
-        result["message"] = str(e)
-        result["errorStack"] = traceback.format_exc()
-        try:
-            result["screenshotBase64"] = resize_and_encode_screenshot(driver)
-        except:
-            pass
+        return {
+            "testName": os.path.basename(filepath),
+            "status": "FAIL",
+            "message": str(e),
+            "errorStack": traceback.format_exc(),
+            "screenshotBase64": "",
+            "duration": 0,
+        }
 
-    result["duration"] = round(time.time() - start_time, 2)
-    return result
+
+def run_valid_login(driver, job=None):
+    return _run_case_file(driver, job, os.path.join(CASES_DIR, "case_valid_login.py"))
+
+
+def run_invalid_login(driver, job=None):
+    return _run_case_file(driver, job, os.path.join(CASES_DIR, "case_invalid_login.py"))

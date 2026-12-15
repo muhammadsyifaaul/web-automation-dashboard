@@ -15,6 +15,7 @@ type Result struct {
 	Duration         float64            `json:"duration" bson:"duration"` // Seconds
 	Timestamp        time.Time          `json:"timestamp" bson:"timestamp"`
 	ScreenshotBase64 string             `json:"screenshotBase64" bson:"screenshotBase64"`
+	ScreenshotType   string             `json:"screenshotType" bson:"screenshotType"` // "pass" | "fail"
 	ErrorStack       string             `json:"errorStack" bson:"errorStack"`
 	Browser          string             `json:"browser" bson:"browser"`
 	Environment      string             `json:"environment" bson:"environment"` // local, production

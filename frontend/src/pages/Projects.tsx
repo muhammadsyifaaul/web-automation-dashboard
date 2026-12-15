@@ -19,9 +19,10 @@ const Projects: React.FC = () => {
     const loadProjects = async () => {
         try {
             const data = await getProjects();
-            setProjects(data);
+            setProjects(data ?? []);
         } catch (error) {
             console.error('Failed to load projects', error);
+            setProjects([]);
         } finally {
             setLoading(false);
         }
@@ -65,26 +66,33 @@ const Projects: React.FC = () => {
             <DailyStatsChart />
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {projects.map((project) => (
-                    <Link
-                        to={`/project/${project.id}`}
-                        key={project.id}
-                        className="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-sm hover:shadow-md transition-shadow border border-gray-200 dark:border-gray-700 group"
-                    >
-                        <div className="flex justify-between items-start mb-4">
-                            <div className="p-3 bg-blue-50 dark:bg-blue-900/30 rounded-lg text-blue-600 dark:text-blue-400">
-                                <FaRobot size={24} />
+                {projects.length === 0 ? (
+                    <div className="col-span-full flex flex-col items-center justify-center py-20 text-center text-gray-400 dark:text-gray-500">
+                        <span className="text-6xl mb-4">🤖</span>
+                        <h2 className="text-xl font-semibold mb-2 text-gray-500 dark:text-gray-400">No projects yet</h2>
+                        <p className="text-sm mb-6">Click <strong>New Project</strong> to add your first automation suite.</p>
+                    </div>
+                ) : (
+                    projects.map((project) => (
+                        <Link
+                            to={`/project/${project.id}`}
+                            key={project.id}
+                            className="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-sm hover:shadow-md transition-shadow border border-gray-200 dark:border-gray-700 group"
+                        >
+                            <div className="flex justify-between items-start mb-4">
+                                <div className="p-3 bg-blue-50 dark:bg-blue-900/30 rounded-lg text-blue-600 dark:text-blue-400">
+                                    <FaRobot size={24} />
+                                </div>
+                                <FaExternalLinkAlt className="text-gray-400 group-hover:text-blue-500 transition-colors" />
                             </div>
-                            <FaExternalLinkAlt className="text-gray-400 group-hover:text-blue-500 transition-colors" />
-                        </div>
-                        <h3 className="text-xl font-bold dark:text-white mb-1">{project.name}</h3>
-                        <p className="text-sm text-gray-500 dark:text-gray-400 mb-4 truncate">{project.baseUrl}</p>
-
-                        <div className="flex items-center text-xs text-gray-400 border-t border-gray-100 dark:border-gray-700 pt-4">
-                            Created: {new Date(project.createdAt).toLocaleDateString()}
-                        </div>
-                    </Link>
-                ))}
+                            <h3 className="text-xl font-bold dark:text-white mb-1">{project.name}</h3>
+                            <p className="text-sm text-gray-500 dark:text-gray-400 mb-4 truncate">{project.baseUrl}</p>
+                            <div className="flex items-center text-xs text-gray-400 border-t border-gray-100 dark:border-gray-700 pt-4">
+                                Created: {new Date(project.createdAt).toLocaleDateString()}
+                            </div>
+                        </Link>
+                    ))
+                )}
             </div>
 
             {/* Create Modal */}
